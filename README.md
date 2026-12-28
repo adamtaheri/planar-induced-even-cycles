@@ -1,8 +1,8 @@
 # The two largest counts of induced even cycles in planar graphs
 
-**Adam Taheri** · Research direction and project coordination
+**[@adamtaheri](https://github.com/adamtaheri)** · Research direction and project coordination
 
-[Manuscript · v4.1.1](paper/SaveryEven.pdf) · [Editable TeX](paper/SaveryEven.tex) · [Lean theorem](proof/PlanarTopTwo.lean) · [Verification instructions](VERIFY.md)
+[Manuscript · v4.1.2](paper/SaveryEven.pdf) · [Editable TeX](paper/SaveryEven.tex) · [Lean theorem](proof/PlanarTopTwo.lean) · [Verification instructions](VERIFY.md)
 
 Fix an integer $k \ge 3$. For all sufficiently large $n$ depending on $k$, consider simple planar graphs on $n$ vertices. Count each vertex subset inducing a cycle of length $2k$ once.
 
@@ -31,4 +31,4 @@ These descriptions require the existence of a presentation. They do not require 
 
 Lean proves `Even.planarTopTwo` using the exclusion of ordinary $K_5$ and $K_{3,3}$ minors. The equivalence with a crossing-free drawing uses Wagner’s theorem externally. Appendix C explains the correspondence. The discrete stability argument in Appendix B supplies the formal proof. The real-weight argument in Section 2 and Appendix A is a separate written route.
 
-Adam Taheri directed the research and coordinated the project. AI agents developed the mathematical argument, wrote the Lean formalization, drafted the manuscript and carried out computational checks. The [verification record](VERIFY.md) describes the scope of the machine checks. No claim of publication priority or human peer review is made.
+[@adamtaheri](https://github.com/adamtaheri) directed the research and coordinated the project. AI agents developed the mathematical argument, wrote the Lean formalization, drafted the manuscript and carried out computational checks. The [verification record](VERIFY.md) describes the scope of the machine checks. No claim of publication priority or human peer review is made.

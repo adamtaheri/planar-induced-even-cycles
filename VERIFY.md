@@ -1,6 +1,6 @@
 # Reproduce the checks
 
-**Version 4.1.1 · 28 December 2026 UTC**
+**Version 4.1.2 · 28 December 2026 UTC**
 
 This revision updates attribution only. The Lean sources, toolchain and replay script are byte-identical to v4.1. The proof checks below are from that version.
 

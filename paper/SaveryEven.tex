@@ -4,14 +4,14 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,fancyhdr}
 \definecolor{ink}{RGB}{18,54,78}
 \definecolor{sea}{RGB}{5,103,97}
-\author{Adam Taheri}
+\author{\href{https://github.com/adamtaheri}{@adamtaheri}}
 \makeatletter
 \newcommand{\paperbyline}{\@author}
 \makeatother
-\usepackage[pdfauthor={Adam Taheri},colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,pdftitle={The two largest counts of induced even cycles in planar graphs}]{hyperref}
+\usepackage[pdfauthor={adamtaheri},colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,pdftitle={The two largest counts of induced even cycles in planar graphs}]{hyperref}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Induced even cycles in planar graphs}
-\fancyhead[R]{\small\color{sea}Version 4.1.1 \enspace / \enspace 28 Dec 2026}
+\fancyhead[R]{\small\color{sea}Version 4.1.2 \enspace / \enspace 28 Dec 2026}
 \fancyfoot[L]{\small\color{ink}The two largest counts of induced even cycles}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
@@ -385,7 +385,7 @@ The two edge lists in \eqref{matching} have lengths at most $Lm$ and $L(r+1)$. T
 The source uses Lean~4.37.1 and its standard library. The real-weight route in Section~2 and Appendix~\ref{weighted} is separate from the discrete proof. The replay script generates the theorem types and axiom reports.
 
 \medskip\noindent\textbf{Contributions.}
-Adam Taheri directed the research and coordinated the project. AI agents developed the mathematical argument, wrote the Lean formalization and drafted the manuscript. The kernel checks concern the formal theorem. The geometric interpretation uses Wagner's theorem externally.
+\href{https://github.com/adamtaheri}{@adamtaheri} directed the research and coordinated the project. AI agents developed the mathematical argument, wrote the Lean formalization and drafted the manuscript. The kernel checks concern the formal theorem. The geometric interpretation uses Wagner's theorem externally.
 
 \clearpage
 \begin{thebibliography}{10}\footnotesize\raggedright\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
