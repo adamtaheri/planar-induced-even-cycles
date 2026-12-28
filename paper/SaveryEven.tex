@@ -1,0 +1,433 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[top=24mm,bottom=25mm,left=26mm,right=26mm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,fancyhdr}
+\definecolor{ink}{RGB}{18,54,78}
+\definecolor{sea}{RGB}{5,103,97}
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,pdftitle={The two largest counts of induced even cycles in planar graphs}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}Induced even cycles in planar graphs}
+\fancyhead[R]{\small\color{sea}Version 4.1 \enspace / \enspace 28 Dec 2026}
+\fancyfoot[L]{\small\color{ink}The two largest counts of induced even cycles}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\CI}{I_{2k}}
+\newcommand{\B}{B_k}
+\newcommand{\D}{D_k}
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{14pt}
+\allowdisplaybreaks[2]
+\raggedbottom
+\setlength{\emergencystretch}{1em}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\begin{document}
+\noindent{\color{ink}\LARGE\bfseries The two largest counts of induced even cycles\\[3pt] in planar graphs\par}
+\vspace{5pt}
+\noindent{\small\color{sea}\textsc{AI-assisted research}\quad$\cdot$\quad 28 December 2026}
+\medskip
+
+\noindent\textbf{Abstract.}
+For every fixed $k\ge3$ and sufficiently large $n$, we determine the two largest distinct numbers of induced $2k$-cycles in a simple planar graph on $n$ vertices and characterize the graphs attaining each. The maximum is the product of the $k$ balanced parts of $n-k$. The gap to second place is the product of the smallest $k-2$ of these parts. Inducedness rules out a loss of just one class in a nontransversal cycle. Once all vertices belong to the main construction, a further incidence constraint rules out a loss of two classes. These two exclusions give different orders of error and permit the exact classification.
+
+\section{The two values}
+Let $\CI(G)$ count vertex subsets of $G$ inducing a cycle of length $2k$. Each set counts once, with no choice of orientation or starting point. Write $n-k=ka+b$, where $0\le b<k$, and let $p_1\le\cdots\le p_k$ consist of $k-b$ copies of $a$ and $b$ copies of $a+1$. Put
+\[
+  \B(n)=\prod_{i=1}^k p_i=a^{k-b}(a+1)^b,
+  \qquad \D(n)=\prod_{i=1}^{k-2}p_i.
+\]
+A \emph{ring} is partitioned into $k$ independent vertices $u_1,\ldots,u_k$, called hubs, and $k$ nonempty classes $A_1,\ldots,A_k$. A vertex in $A_i$ sees exactly $u_i,u_{i+1}$ among the hubs, with indices read cyclically. Each class induces a linear forest (disjoint paths, including singletons). There are no edges between different classes. The ring is balanced if its class sizes are the $p_i$ in any order.
+
+\begin{theorem}\label{main}
+Fix $k\ge3$. For all sufficiently large $n$, the largest value of $\CI(G)$ over simple planar graphs of order $n$ is $\B(n)$, attained exactly by the balanced rings. The second largest distinct value is $\B(n)-\D(n)$. Its equality cases are exactly the planar graphs of the following two forms.
+\begin{enumerate}
+\item A balanced ring with one additional edge joining vertices of two classes whose sizes, as a multiset, are $\{p_{k-1},p_k\}$.
+\item A ring whose sizes are obtained by replacing the two largest balanced parts $t,t$ by $t-1,t+1$. This case requires $p_{k-1}=p_k=t$.
+\end{enumerate}
+\end{theorem}
+
+Every ring is planar. Draw a polygon on the hubs, replace each side by a narrow band of internally disjoint two-edge paths, and order the middle vertices along the band so that path edges within the class join consecutive vertices. For the first runner-up construction take edgeless classes and join exposed middle vertices in the outer face.
+
+The maximum establishes the even part of Savery's conjecture \cite[Conjecture 1 in print, 3 on arXiv]{s45}, restated in \cite[Conjecture 1]{s6}. Savery proved the maximum and classified its equality cases for $k=3$ \cite[Theorem 3]{s6}. For $k=4$, the first larger case, the gap is $a^2$ for $0\le b\le2$ and $a(a+1)$ for $b=3$. If $b=1$, only the first runner-up form occurs. The first form includes only additions preserving planarity.
+
+The statement concerns fixed even lengths. The construction in \cite[Theorem 1]{odd} addresses the odd part of the original conjecture. No order threshold uniform in $k$ is asserted.
+
+\medskip\noindent\textbf{Proof status.}
+Lean~4 proves the result using Wagner's forbidden-minor characterization of planarity. Appendix~\ref{integer} gives its discrete stability proof. Appendix~\ref{formal} explains the formal statement and the external equivalence to embeddings.
+
+\section{Finding a ring on almost all vertices}
+\paragraph{Prior methods.}
+Cox and Martin \cite[Lemma 2.5 and its proof]{cm} reduced ordinary even-cycle counts to weighted cycle optimization by isolating high-degree vertices and using alternating positions. Lv et al.~\cite[Theorems 1--2]{lv} solved the optimization and determined the asymptotic ordinary-cycle maximum for every fixed even length at least six. Together with the alternating blow-up lower bound, this gives the leading induced asymptotic \cite[Section 1]{s6}. For the independent blow-up construction see also Gy\H{o}ri et al.~\cite[Section 4]{gps}.
+
+Lou, Song, Yan and Zhou \cite[Lemma 3.7 and Theorem 3.8]{lou} proved weighted stability and the corresponding ordinary-cycle stability for general planar hosts. Their exact Theorem~1.2 optimizes ordinary cycles in triangle-free planar hosts. It uses two additional vertices adjacent to all the hubs, classes summing to $n-k-2$, and a condition on the cyclic placement of the larger classes. Our host may have triangles, and an extra neighbor of a selected hub may be a chord. We give a direct proof of the stability input and specify the further overlap with their Section~4 below.
+
+\paragraph{Weighted stability.}
+All asymptotics hold for fixed $k$. We use the weighted cycle theorem of Lv, Gy\H{o}ri, He, Salia, Tompkins and Zhu \cite[Theorem 2]{lv}, proved again in Appendix~\ref{weighted}. For nonnegative edge weights of total mass one, let
+\[
+   F(w)=\sum_{C\cong C_k}\ \prod_{e\in E(C)}w(e),
+   \qquad c=k^{-k},
+\]
+where the sum counts distinct unoriented edge sets. Then $F(w)\le c$, with equality precisely for a uniform weighting on a single $k$-cycle. We will use the following qualitative form of \cite[Lemma 3.7]{lou}.
+
+\begin{lemma}\label{wstab}
+On arbitrary finite graphs, if $F(w)\to c$, then some $k$-cycle has all its edge weights $1/k+o(1)$.
+\end{lemma}
+\begin{proof}
+Keep vertices whose weighted degree is at least $\tau=c/2$. There are at most $2/\tau$ of them. Let $z$ be the total weight of edges outside the induced subgraph on these vertices. If $e$ is such an edge and $v$ a low-degree endpoint, then $\partial_e F\le d_w(v)<\tau$. Indeed every cycle through $e$ needs a second edge $f$ at $v$. For each fixed $f$ the products of the other $k-2$ edges sum to at most $(\sum_g w(g))^{k-2}=1$, since the remaining edge set determines the cycle given $e,f$. The contribution from cycles using a removed edge is at most $\sum_{e\ {\rm removed}} w(e)\partial_e F\le\tau z$, allowing multiple charges. The remaining mass $1-z$ contributes at most $c(1-z)^k$ by scaling, also valid for $z=1$. Thus
+\[
+ F(w)\le c(1-z)^k+\tau z\le c-(c-\tau)z.
+\]
+Consequently $z=o(1)$. The kept weights, completed with zeros to a fixed finite complete graph, have mass tending to one and polynomial tending to $c$. Relabel the retained vertices arbitrarily. A subsequence staying a fixed distance away from every uniform cycle weighting would have a further convergent subsequence. Its limit has mass one and polynomial $c$, contradicting the equality statement.
+\end{proof}
+
+\begin{lemma}\label{core}
+Suppose $G$ ranges over simple planar graphs of order $n\to\infty$ with $\CI(G)\ge(c-o(1))n^k$. There are distinct hubs $U=\{u_1,\ldots,u_k\}$ such that
+\[
+ A_i=\{v\notin U:N_G(v)\cap U=\{u_i,u_{i+1}\}\},\qquad
+ |A_i|=n/k+o(n).
+\]
+The remaining set $R=V(G)\setminus(U\cup\bigcup_i A_i)$ has size $r=o(n)$.
+\end{lemma}
+\begin{proof}
+Orient edges acyclically with outdegree at most five, by successively removing a vertex of degree at most five and orienting its edges toward surviving vertices. Every nonempty planar subgraph has such a vertex by Euler's bound. For a fixed orientation pattern of the abstract cycle with $s$ sources, its copies are $O_k(n^s)$ in number. Choose the sources freely and each subsequent vertex in topological order from the out-neighbors of one predecessor. Sources are independent, so only $s=k$ can contribute to the leading term. In this case sources and sinks alternate.
+
+Let $\eta=n^{-1/(2(k+3))}$ and $X=\{v:\deg_G(v)\ge\eta n\}$. Among alternating copies, those with a sink outside $X$ number $O_k(\eta n^k)$. Choose the position of this sink and one neighboring source, then the sink in at most five ways. The other neighboring source has at most $\eta n$ choices. Choose the other $k-2$ sources freely and each remaining sink in at most five ways.
+
+We have $|X|\le6/\eta$. Let $Z$ consist of vertices outside $X$ with at least three neighbors in $X$. Since three vertices have at most two common neighbors by exclusion of $K_{3,3}$, $|Z|\le2\binom{|X|}{3}$. Among copies whose sinks lie in $X$, those with any source in $X\cup Z$ number at most
+\[
+ O_k\bigl(|X|^k(|X|+|Z|)n^{k-1}\bigr)=O_k(n^{k-1/2}).
+\]
+For pairs $xy$ in $X$, put $B_{xy}=\{v\notin X:N(v)\cap X=\{x,y\}\}$. The remaining copies run around an unoriented $k$-cycle on $X$, choosing a source in $B_{xy}$ for every edge $xy$. These classes are disjoint. Their total size $M$ is at most $n$ and positive for large $n$. With $w(xy)=|B_{xy}|/M$, we obtain
+\[
+ (c-o(1))n^k\le\CI(G)\le M^k F(w)+o(n^k)\le cn^k+o(n^k).
+\]
+There is no multiplicity factor in the middle bound. Each unoriented core cycle and one vertex per edge specify a single unoriented subdivided cycle. Thus $M/n\to1$ and $F(w)\to c$. Lemma~\ref{wstab} gives a cyclically ordered $U\subseteq X$ with $|B_{u_i u_{i+1}}|=n/k+o(n)$. These classes lie in the corresponding $A_i$ of the statement. Their $k$ lower bounds sum to $n-o(n)$. The $A_i$ are disjoint, so each enlargement adds $o(n)$ vertices and $r=o(n)$.
+\end{proof}
+
+\section{Counting departures from the ring}
+\paragraph{Relation to the count of Lou et al.}
+Section~4 of \cite{lou} uses standard gaps (Definition~4.1), the common-neighbor and cross-matching obstructions (Lemmas~4.2--4.3), a separate treatment of defect one (Proposition~4.6), a small auxiliary graph (Definition~4.7 and Lemma~4.8), and a residual count of order $r^2n^{k-2}$ (Lemma~4.9 and Corollary~4.10). Lemma~4.11 there combines that estimate with the contribution from vertices seeing at least three hubs. Our ordinary positions below are precisely standard gaps in the present partition. We adapt this framework.
+
+There are three changes. First, our $R$ includes \emph{all} remaining vertices, including those marked separately there. A vertex seeing three or more hubs cannot replace just one missing class of an induced cycle. Second, within-class edges may touch linearly many vertices, so the auxiliary graph based on every extra neighbor can be too large. We expand a smaller boundary through a bounded-degree graph. Third, after $R$ is empty, the additional incidence exclusion below saves one more power of $n$. This is what resolves the competition between cross edges and the second-largest product.
+
+\paragraph{The partition.}
+Work with the sets of Lemma~\ref{core}, allowing edges between hubs. Write $A=\bigcup_i A_i$. An edge between different classes is called a \emph{cross edge}. A \emph{transversal} consists of $U$ together with one vertex of each $A_i$. Its specified hub edges already form a $2k$-cycle. It is induced exactly when there are no further edges on this set.
+
+\begin{lemma}\label{structure}
+The graph $G[A_i]$ is a linear forest. There are $O_k(1)$ cross edges and $\Delta(G[A])\le 2k$.
+\end{lemma}
+\begin{proof}
+Any $v\notin U$ has at most two neighbors in each $A_i$, since otherwise these neighbors and $v,u_i,u_{i+1}$ give a $K_{3,3}$. If a class contains a cycle, contract that cycle to a triangle. Using one representative of every other class gives a path from $u_i$ to $u_{i+1}$ avoiding $A_i$. Contract this path down to an edge. The triangle and the two hubs now give a $K_5$ minor, impossible.
+
+A matching of size three between $A_i,A_j$, $i\ne j$, would give a $K_{3,3}$ minor after contracting its edges. The three resulting vertices all see the union of the two hub pairs, of size at least three. Hence the endpoints of a maximal such matching form a vertex cover of size at most four, each incident to at most two edges between these classes. This bounds the number of cross edges by $8\binom{k}{2}$. It also bounds the number of endpoints in $A_i$ of edges to a fixed $A_j$ by six: at most two matched vertices on the $A_i$ side and at most two neighbors of each of the two matched vertices on the $A_j$ side.
+\end{proof}
+
+\begin{lemma}\label{count}
+The number of induced $2k$-cycles other than transversals is
+\[
+ O_k\bigl(n^{k-2}(r+1)^2\bigr).
+\]
+If $r=0$, this improves to $O_k(n^{k-3})$. If $r=0$ and there is at most one cross edge, every induced $2k$-cycle is a transversal. For planar graphs, these conclusions need only the exact hub-neighborhood partition with every class nonempty.
+\end{lemma}
+\begin{proof}
+Fix an induced cycle $C$ of length $2k$. Write $s=|U\cap V(C)|$. Call a vertex of $C$ in $A_i$ \emph{ordinary} if both $u_i,u_{i+1}$ belong to $C$. By inducedness those two hubs must be its two cycle neighbors. Write $q$ for the number of ordinary vertices.
+
+\smallskip\noindent\textbf{How many ordinary vertices can occur?}
+Two ordinary vertices of the same class would form a $4$-cycle with their hubs, impossible in the induced $2k$-cycle. Thus the $q$ ordinary vertices correspond to distinct edges of the abstract ring on the $k$ hubs. If $q=k$, the cycle is a transversal. If $q=k-1$, these edges form a spanning path. Its subdivision occupies $2k-1$ vertices of $C$. The last vertex must join the endpoints of that path and see no other hub. It belongs to the missing class by the exact definition of $A_i$ and is ordinary, a contradiction. Hence a nontransversal has $q\le k-2$.
+
+When $r=0$ a nontransversal cannot contain all $k$ hubs, since then every other vertex would be ordinary. If $q=k-2$, the corresponding hub edges form a forest with at least $k-1$ incident vertices, so $s=k-1$. The three remaining nonhub vertices each see at least one hub of $C$, because only one hub is missing. Yet the ordinary vertices already use $2q$ of the $2s$ available incidences at the hubs, leaving just two. Edges between hubs can only reduce the remaining capacity. This rules out $q=k-2$, also when $k=3$.
+
+\smallskip\noindent\textbf{Where can the other vertices lie?}
+Let $T\subseteq A$ comprise the endpoints of cross edges and the vertices of $A$ adjacent to $R$. By Lemma~\ref{structure} and the two-neighbor bound in its proof, $|T|=O_k(r+1)$. Form $W$ from $U\cup R$ and all vertices within distance $2k$ of $T$ in $G[A]$. Then $|W|=O_k(r+1)$ by bounded degree.
+
+Any vertex of $C$ in $A_i$ outside $W$ is ordinary. To see this, take its maximal consecutive block of vertices in $A_i$ on $C$. The block cannot be the whole cycle by Lemma~\ref{structure}. Neither end can abut a cross edge or a vertex of $R$, since then the block would be within distance $2k$ of $T$. It is flanked by hubs. Every flanking hub sees the whole block. If the hubs are distinct, a block of length at least two gives a chord. If the same hub occurs on both sides, the block has length $2k-1$ and again gives a chord. This proves the assertion.
+
+\smallskip\noindent\textbf{A matching bound.}
+Fix a perfect matching on an abstract $2k$-cycle. An ordinary vertex must be matched to a hub. Every matching edge with no ordinary endpoint lies in $G[W]$. Thus at least $d$ matching edges lie in $G[W]$, where $d=2$ in general and $d=3$ when $r=0$. Choose $d$ such edges among the $k$ positions of the matching. An ordered, oriented list of all matching edges already specifies the full vertex set. Ignoring all remaining constraints gives the explicit upper bound
+\begin{equation}\label{matching}
+  2^k\, (2|E(G)|)^{k-d}\,(2|E(G[W])|)^d .
+\end{equation}
+Indeed, $\binom{k}{d}\le2^k$ and every nontransversal induced cycle supplies at least one such list. Planarity gives $2|E(G)|\le6n$ and $2|E(G[W])|\le6|W|=O_k(r+1)$, proving the estimates.
+
+\smallskip\noindent\textbf{At most one cross edge.}
+Suppose $r=0$. Every class meeting $C$ has a hub on $C$ among its two neighbors. Otherwise the vertices of that class on $C$ form a nonempty proper subset of the cycle, as no class contains a cycle. The cut of that subset in $C$ has at least two edges. Both would be cross edges, a contradiction.
+
+A nonordinary vertex of $C$ in a class now sees exactly one hub of $C$. Its other cycle neighbor cannot be in the same class, since this would make a triangle with the selected hub. Hence every nonordinary nonhub on $C$ is incident to a cross edge. There are at most two such vertices. But a nontransversal has $s\le k-1$ and $q\le k-3$, so would have at least $2k-s-q\ge4$ such vertices. This contradiction holds even if $G[U]$ contains edges.
+\end{proof}
+
+\section{The gap and the equality cases}
+\begin{proof}[Proof of Theorem~\ref{main}]
+A balanced ring has $\B(n)$ induced cycles by the last assertion of Lemma~\ref{count} and the transversal description. That assertion applies directly to rings with nonempty classes, since its proof needs only the structural partition. Consider any sequence $n\to\infty$ with planar $G$ satisfying
+\begin{equation}\label{threshold}
+ \CI(G)\ge \B(n)-\D(n).
+\end{equation}
+As $\B(n)\sim(n/k)^k$ and $\D(n)\sim(n/k)^{k-2}$, Lemma~\ref{core} applies. Write $a_i=|A_i|$, $P=\prod_i a_i$.
+
+If $r\ge1$, adding all $r$ unused vertices to a single part increases $P$ by $r\prod_{j\ne1}a_j\sim r(n/k)^{k-1}$. The enlarged product is at most $\B(n)$, as smoothing a pair $x<y-1$ to $x+1,y-1$ strictly increases the product of positive integers of fixed sum. The error from Lemma~\ref{count} is
+\[
+ O_k(n^{k-2}(r+1)^2)=o(r n^{k-1})
+\]
+along any such subsequence since $(r+1)^2/(rn)\le4r/n\to0$. Also $\D(n)/(rn^{k-1})=O_k(1/(rn))\to0$. The gain therefore dominates both the error and the gap, contradicting \eqref{threshold}. Therefore $r=0$ eventually. A hub edge would spoil every transversal, leaving only $O_k(n^{k-3})$ cycles, so $U$ is independent.
+
+Each cross edge spoils exactly $\prod_{\ell\notin\{i,j\}}a_\ell\sim (n/k)^{k-2}$ transversals, where $i,j$ are its endpoint classes. For two distinct cross edges the spoiled sets intersect in at most $O_k(n^{k-3})$ transversals. Indeed they either prescribe incompatible choices or fix at least three classes. If there are at least two cross edges, Lemma~\ref{count} gives
+\[
+ \CI(G)\le\B(n)-(2+o(1))(n/k)^{k-2},
+\]
+contradicting \eqref{threshold}.
+
+Suppose that there is exactly one cross edge, from $A_i$ to $A_j$. Lemma~\ref{count} leaves only transversals. A transversal is spoiled precisely when it contains both endpoints. Thus the exact count is
+\[
+ \CI(G)=P-\prod_{\ell\notin\{i,j\}}a_\ell.
+\]
+
+Finally, an unbalanced positive size vector with sum $n-k$ has product at most $\B(n)-\D(n)$. Successive smoothing steps terminate, since each reduces the sum of squares by $2(y-x-1)>0$. In the last step to a balanced vector, the product gain is $(y-x-1)$ times the product of the untouched $k-2$ parts, hence at least $\D(n)$. Equality requires a single step with $y=x+2$ and untouched parts of minimum product. The omitted balanced entries must be the two largest, as removing factors of largest product minimizes the untouched product. They must coincide because $y=x+2$. Reversing that step gives exactly the second form, feasible for large $n$ whenever $b=0$ or $b\ge2$. Therefore a graph with a single cross edge satisfying \eqref{threshold} must have balanced sizes and the two endpoint classes must be largest, giving the first form. With no cross edge it is a ring, and the same product calculation finishes the classification. Both values are attained by the drawings above. Any failure for arbitrarily large $n$ would give a sequence violating this classification.
+\end{proof}
+
+\appendix
+\section{The weighted cycle theorem used above}\label{weighted}
+For completeness, here is the argument of Lv et al.~\cite[Theorem 2]{lv}, including the equality step. Complete the graph with zero weights and fix its order. If it has fewer than $k$ vertices the result is immediate. Otherwise take a maximizing weighting on the mass-one simplex, which exists by compactness and has $F(w)>0$. Transferring a small amount of weight in either direction between positive edges shows that all their derivatives are equal to a common $\mu$. By homogeneity $\mu=kF(w)$. For every positive edge $e$ we have $w(e)\mu\le F(w)$ by summing the cycles through $e$. Thus the largest weight $\alpha$ is at most $1/k$.
+
+In a graph of total weight $L$, the sum of products of simple paths of $h$ edges starting at a fixed vertex is at most $(L/h)^h$ for $h\ge1$. For $h=1$ this is immediate. For $h>1$ remove the initial vertex of weighted degree $d$ after the first step. Induction and AM--GM give the bound
+\[
+ d\left(\frac{L-d}{h-1}\right)^{h-1}\le (L/h)^h.
+\]
+
+Choose $v_0v_1$ of weight $\alpha$ and delete that edge to form $H_1$. The sum of products of simple $(k-1)$-edge paths from $v_1$ to $v_0$ in $H_1$ equals $\mu$. Deleting the chosen edge and fixing the initial endpoint gives one path per unoriented cycle containing the edge. At step $i$, let $d_i$ be the weighted degree of $v_i$ in $H_i$, and put $H_{i+1}=H_i-v_i$. For $1\le i\le k-2$ choose $v_{i+1}$ from the positive neighbors distinct from $v_0$ maximizing the remaining path sum to $v_0$ in $H_{i+1}$, with $k-i-1$ edges remaining. The current sum is positive, so such a choice exists. Writing $P_i$ for the sum from $v_i$ to $v_0$ of length $k-i$ in $H_i$, expansion at the first edge gives
+\[
+ \mu=P_1\le d_1\cdots d_{t-1}P_t\qquad(1\le t\le k-1).
+\]
+
+If $\sum_{i=1}^{k-2} d_i\le(k-2)/k$, take $t=k-1$. AM--GM and $P_{k-1}\le\alpha$ imply $\mu\le k^{-(k-2)}\alpha\le k^{-(k-1)}$. Otherwise choose the first $t\le k-2$ with $\sum_{i=1}^t d_i>t/k$. Then $\prod_{i<t}d_i\le k^{-(t-1)}$, including the empty product. Bound each first edge of $P_t$ by $\alpha$ and reverse the remaining paths. These are distinct paths starting at $v_0$ in $H_{t+1}$ because the terminal vertex of each reversed path determines the first edge that was removed. The graph weight is $L=1-\alpha-\sum_{i\le t}d_i$: each deletion charges the currently incident edges only once. Hence
+\[
+ P_t\le \alpha\left(\frac{L}{k-t-1}\right)^{k-t-1}
+ \le\left(\frac{\alpha+L}{k-t}\right)^{k-t}< k^{-(k-t)}.
+\]
+This proves $F(w)\le k^{-k}$ with strict inequality in the latter case.
+
+For equality, the former case forces $\alpha=1/k$ and $\mu=(1/k)^{k-1}$. Thus the fixed-endpoint path sum in $H_1$ attains the one-ended path bound with total weight $(k-1)/k$. In general, if the sum of $h$-edge paths between two fixed distinct endpoints attains $(L/h)^h>0$, all positive weight lies on a single such path with equal weights. For $h=1$ this is clear. For $h>1$, equality in the first-step bound forces initial degree $L/h$ and every positive first step to have an optimal fixed-endpoint continuation. Induction after deleting the initial vertex forces all remaining weight onto one $(h-1)$-edge path ending at the prescribed terminal vertex. Only its opposite end can start a full-length continuation, so there is just one positive first step. This proves the assertion and, on restoring $v_0v_1$, the equality characterization. A uniform $k$-cycle indeed attains $k^{-k}$.
+
+
+
+\section{A finite weighted proof by deletion}\label{integer}
+This appendix gives a second route to Lemma~\ref{core}. It is the route checked in Lean. We retain the path expansion and reversal from Lv et al.~\cite{lv}. We also use the principle behind the path stability argument preceding Lemma~3.7 of Lou et al.~\cite{lou}. For related multigraph path-product bounds used to count cycles of all lengths together, see Arman and Tsaturian \cite[Section 3]{at}. Our discrete argument deletes a single copy in a heaviest parallel class. A product with a distinguished factor controls the exact cost. The deficit over successive deletions then forces concentration.
+
+\begin{theorem}\label{discrete}
+Let $k\ge3$. In a finite loopless multigraph with at most $m$ edge copies, the number of unoriented simple $k$-cycles, with parallel copies distinguished, is at most the product of the $k$ balanced nonnegative parts of $m$. For each integer $T\ge2$ there are integers $L,Q>0$ depending only on $k,T$ with the following property. For every integer $a\ge L$, if there are at most $ka$ edge copies and at least $(1-1/Q)a^k$ such cycles, some simple $k$-cycle has multiplicity at least $(1-1/T)a$ on each edge.
+\end{theorem}
+The upper bound is attained by allocating the balanced multiplicities to a $k$-cycle, and is automatic if $m<k$. The real-weight upper bound of \cite{lv} gives $(m/k)^k$ after rescaling. When $k\nmid m$, the discrete estimate retains the rounding loss in the product. It can be strictly smaller than $\lfloor(m/k)^k\rfloor$, for example at $k=4,m=10$, where the quantities are $36$ and $39$. We make no separate priority claim for this auxiliary theorem.
+
+\paragraph{Counting conventions.}
+An edge copy is an identifier with two distinct incident vertices. The identifiers may be parallel. We can bound the size of any family of distinct edge sets of $k$-cycles. A connected two-regular subgraph on $k\ge3$ vertices cannot use two parallel copies, since those would saturate a component of order two. For each cycle on the underlying vertex pairs, the number of realizations equals the product of their multiplicities. In Lean, a path is an acyclic edge set with its prescribed two endpoints of degree one, all other degrees zero or two. Acyclicity means that every nonempty subset of edges has a vertex of degree one. Thus there are no extra cycle components. For a path of length greater than one, deleting the first edge leaves a path, and its opposite endpoint is determined by its edge set and one fixed endpoint.
+
+\paragraph{Products for paths.}
+Write $p\preceq_h m$ if there are $h$ nonnegative integer factors of sum at most $m$ and product at least $p$. By smoothing, this is equivalent for $h\ge1$ to the balanced-product bound with sum $m$. To see this for every $m$, increase one factor to absorb unused mass, then smooth until balanced. A zero untouched factor can make the product gain zero but the sum of squares still decreases.
+
+In a multigraph on an active set of $m$ edge copies let $P_h(x,y)$ count simple $h$-edge paths between distinct $x,y$, and let $F_h(x)$ count all simple paths of length $h$ from $x$. Then $F_h(x)\preceq_h m$. In fact, if $d$ edges are incident to $x$, one can pay a first factor $d$ and continue with a maximizing choice of neighbor in the graph with $x$ deleted, leaving $m-d$ edges. The base $h=1$ is immediate.
+
+\begin{lemma}\label{marked}
+Assume no multiplicity exceeds $\alpha$. Suppose $h\ge1$ and integers $s,b\ge0$ satisfy
+\[
+   (h-1)b+\alpha\le s,\qquad m+\alpha\le s+b+1.
+\]
+Then $P_h(x,y)\preceq_h s$, with a witnessing product having some factor at most $\alpha$.
+\end{lemma}
+\begin{proof}
+For $h=1$ take $\alpha$. For $h>1$, suppose first that $d+(h-2)b+\alpha\le s$. Pay $d$, choose a neighbor with a maximum continuation count to $y$, and apply induction with budget $s-d$ and mass $m-d$. When the count is positive the next vertex cannot be $y$. A zero count admits a product of zeros.
+
+Otherwise $d+(h-2)b+\alpha\ge s+1$, so $m-d\le(h-1)b$. Reverse the tail of each path, starting at $y$ in the graph with $x$ deleted. Its terminal vertex determines the removed edge up to at most $\alpha$ choices. Hence $P_h(x,y)\le\alpha F_{h-1}(y)$ with $F_{h-1}$ evaluated after deletion. We may pay the distinguished factor $\alpha$ and at most $(h-1)b$ mass for the rest.
+\end{proof}
+
+\paragraph{Exact upper bound.}
+Suppose a balanced $k$-tuple of total mass at least the number of active copies has largest part $b+1$. Denote the sum of the other $h=k-1$ parts by $s$ and their product by $D$. Choose a heaviest pair $xy$ of multiplicity $\alpha$. Remove one copy. A $k$-cycle using it leaves a path between $x,y$ after \emph{all} parallel copies of that pair are set aside. The path graph has mass $m$ with $m+\alpha\le s+b+1$. If $\alpha\ge b+1$ then $m\le s$, giving at most $D$ paths by the open-ended bound. Otherwise $(h-1)b+\alpha\le hb\le s$, so Lemma~\ref{marked} gives the same conclusion. The remaining cycles avoid the single removed copy. Decreasing $b+1$ to $b$ leaves a balanced tuple. Induction on the number of active copies bounds these cycles by $bD$. This proves the first assertion of Theorem~\ref{discrete}.
+
+\subsection*{Stability of a path}
+Use $N_R(a,p)$ for $Ra\le Rp+a$, or $p\ge(1-1/R)a$, and put
+\[
+ C(h,R)=2R+(4Rh)^2+2.
+\]
+If $a\ge C(h,R)$, $R\ge1$, and $h$ factors sum to at most $ha$ with product $p$ satisfying $N_{C(h,R)}(a^h,p)$, then each factor $x$ satisfies $N_R(a,x)$. Indeed, if $Rx+a<Ra$ and every other factor is at most $a$, then $p\le xa^{h-1}$ contradicts the assumed bound. Otherwise choose another factor $y\ge a$ and set $d=\lfloor a/(2R)\rfloor$. Then $d\ge1$, $a\le4Rd$, and $x+2d\le y$. Transferring $d$ from $y$ to $x$ gains at least $d^2$ times the untouched product $w$. As $xy\le h^2a^2$ and the new product is at most $a^h$,
+\[
+ p=xyw\le (4Rh)^2 d^2w\le (4Rh)^2(a^h-p),
+\]
+contradicting $C(h,R)(a^h-p)\le a^h$.
+
+For fixed $T\ge2$ define
+\[
+ P_0=T+2,\qquad
+ R_h=(h+3)T+(h+1)^2 P_h+2,\qquad P_{h+1}=C(h+1,R_h).
+\]
+Here $P_h$ without arguments is a precision parameter. We claim that if $a\ge P_j$, $j\ge1$, and $m\le ja$, then $N_{P_j}(a^j,P_j(x,y))$ forces a simple $j$-edge path from $x$ to $y$ using only pairs of multiplicity at least $(1-1/T)a$.
+
+The assertion for $j=1$ follows at once. For $j=h+1$ with $h\ge1$, write $R=R_h$, $p=P_{h+1}(x,y)$, and let $d$ be the degree of $x$ with copies counted. In the graph with $x$ deleted write $U=F_h(y)$. Choose $z$ among the neighbors of $x$ maximizing the continuation count $p'=P_h(z,y)$ there, and let $w$ be the multiplicity of $xz$. Count a continuation to the same endpoint as zero. The positive count ensures $z\ne y$. We have
+\[
+     p\le d p',\qquad 2p\le(d+w)U.
+\]
+For the second bound, reverse the continuations. For any other neighbor $v\ne z$ of $x$, those ending at $v$ and those ending at $z$ are disjoint subfamilies of the paths counted by $U$. The former have size at most the latter, hence at most $U/2$. The $w$ first edges to $z$ can each pay up to $U$.
+
+Take a witnessing product for $U\preceq_h m-d$ and adjoin $c=\lceil(d+w)/2\rceil\le d$. This gives $h+1$ factors of sum at most $(h+1)a$ and product at least $p$. All are at least $(1-1/R)a$. Applying this to $c$ and to the other $h$ factors gives
+\[
+   Ra\le Rd+a,\qquad Rd\le Ra+ha,\qquad
+   Ra\le Rw+(h+3)a.
+\]
+The third inequality uses $2c\le d+w+1$ and $a\ge R$. Thus $N_T(a,w)$ holds.
+
+Set $b=a+\max(0,a-d)$. Then $m-d\le hb$ and $N_R(b,a)$ holds. To check the continuation precision, combine $Ra^{h+1}\le Rp+a^{h+1}$ with $p\le dp'$ and $Rd\le Ra+ha$. If $p'\le a^h$ this gives
+\[
+   Ra^h\le Rp'+(h+1)a^h,
+\]
+and the inequality is immediate otherwise. Since $R\ge(h+1)^2P_h$, this implies $N_{(h+1)P_h}(a^h,p')$. Also $N_{(h+1)P_h}(b,a)$ gives
+\[
+   (h+1)P_h(b^h-a^h)\le h b^h
+\]
+by $b^h-a^h\le h(b-a)b^{h-1}$. Addition yields $N_{P_h}(b^h,p')$. As $b\ge a\ge P_h$, induction provides the required continuation. Its vertices avoid $x$ because each has an incident surviving edge. Prepending $xz$ proves the path claim.
+
+\subsection*{Stability of a cycle}
+Now put $j=k-1$, $R=kP_j$, and
+\[
+     D=C(j,R),\qquad L=2Dk,\qquad Q=3L(2D).
+\]
+Suppose $a\ge L$ and the graph has at most $ka$ copies of edges. At any stage of successive edge deletions choose a heaviest pair $xy$ of multiplicity $\alpha$. Let $p$ be the number of $j$-edge paths between those endpoints after setting aside the entire class. If $N_D(a^j,p)$ holds then $N_R(a,\alpha)$ holds. For $\alpha\ge a$ this is automatic. Otherwise Lemma~\ref{marked}, with $b=a$ and $s=ja$, provides a distinguished factor at most $\alpha$, and the product estimate gives the assertion.
+
+As before set $b=a+\max(0,a-\alpha)$. The remaining mass is at most $jb$ and $N_R(b,a)$ holds. Since $D\ge R=(j+1)P_j$, the same power comparison gives $N_{P_j}(b^j,p)$. The path claim and the pair $xy$ give the desired heavy cycle, also in the original graph.
+
+It remains to guarantee such a step. Suppose there is no heavy cycle. Start from the tuple with $k$ entries $a$ and at each step decrease a largest entry by one, retaining balance. Take $t=\lfloor a/L\rfloor$. Throughout the first $t$ steps all parts are at least $a-t$. At each step the tuple product falls by the product $D'$ of the other $j$ parts, with
+\[
+   2D(a^j-D')\le 2Djt a^{j-1}\le a^j.
+\]
+The actual cycle count falls by at most $p$, and $D(a^j-p)>a^j$ by the previous paragraph. If no edge remains, take zero loss and continue decreasing the tuple. Thus, if $F$ denotes the initial count, summation and the exact upper bound at the last step yield
+\[
+    2DF+t a^j\le 2Da^k .
+\]
+Since $a<3Lt$, this contradicts $N_Q(a^k,F)$. The argument works for any subfamily of distinct cycle edge sets by discarding its cycles hit at each step. This completes the proof of Theorem~\ref{discrete}.
+
+\subsection*{Transfer to sparse hosts}
+We detail how Lean obtains the common-neighbor estimate without assuming any stability theorem. Put $n=|V(G)|$. Assume that every induced subgraph on $W$ has at most $8|W|$ ordered adjacent pairs and that no three distinct vertices have three common neighbors. For a positive integer $r_0$, let $X$ consist of vertices of degree greater than $n/r_0$. Then $|X|\le8r_0$. Successive deletion of vertices of degree at most eight gives a list of at most eight out-neighbors at each vertex, covering every edge in some direction.
+
+If a cycle has consecutive vertices outside $X$, take an oriented such edge $x\to y$ and write $z$ for the next vertex after $y$, following the cycle from $x$. Removing $y,z$ leaves a path covered by $k-1$ oriented matching edges. These can be encoded by a list of $k-1$ ordered adjacent pairs. There are at most $2(k-1)$ choices of $x$ among their endpoints, at most eight choices of $y$ and then at most $\lfloor n/r_0\rfloor$ choices of $z$. Even allowing an extra factor $2^{k-1}$ for the matching-list bound used in Lean, the count is at most
+\[
+  c_k \lfloor n/r_0\rfloor n^{k-1},\qquad c_k=16(k-1)16^{k-1}.
+\]
+Let $Z$ consist of $X$ and the vertices with three or more neighbors in $X$. Its size is at most $s=8r_0+2(8r_0)^3$. A cycle with fewer than $k$ vertices outside $Z$ is encoded by a subset of $Z$ and a list of at most $k-1$ other vertices. This costs at most $d n^{k-1}$ choices with $d=2^s 2^{k-1}$, since $(n+1)^{k-1}$ bounds the number of such lists.
+
+Every remaining induced cycle has at least $k$ vertices outside $Z$, and its vertices outside $X$ are independent along the cycle. Therefore it alternates, with exactly $k$ vertices outside $X$, all outside $Z$. Regard each vertex outside $X$ having exactly two neighbors in $X$ as an edge identifier joining them. The multigraph has at most $n$ identifiers. Each remaining induced cycle gives a $k$-cycle in it, and the identifiers recover the original vertex set by adjoining their endpoints. This injection introduces no factor for orientations or rotations.
+
+For a desired accuracy $T\ge1$, take $L,Q$ from Theorem~\ref{discrete} for $T+2$. Set $q=(k+1)Q$, $r_0=3qk^k(c_k+1)$. If
+\[
+ n\ge 3qk^k d+1+kq+kL,\qquad
+ 3q n^k\le3q k^k \CI(G)+n^k ,
+\]
+then the two discarded counts each cost at most $n^k/(3q k^k)$, so the selected family of size $F$ satisfies $q n^k\le qk^kF+n^k$. Put $a=\lfloor n/k\rfloor+1$. We have $a\ge L$, $a\ge q$ and $N_q((a-1)^k,F)$. Using $q(a^k-(a-1)^k)\le k a^k$ gives $N_Q(a^k,F)$. Hence Theorem~\ref{discrete} yields cyclically ordered vertices with consecutive codegrees at least $(1-1/T)n/k$. This is the exact stability input used below.
+
+\section{Formal theorem and the meaning of planarity}\label{formal}
+The Lean~4 theorem \texttt{Even.planarTopTwo} has the following type, with \texttt{TopTwo} specifying the profile, bounds, equality characterizations and two attainments.
+\[
+ \forall k\ge3,\quad \exists N,\quad \forall n\ge N,\quad
+ \exists p,\quad \texttt{TopTwo}\ \texttt{Host.planar}\ k\ n\ p.
+\]
+There are no open mathematical hypotheses on a graph class, constructions, sparsity or stability. The external step in interpreting the formal result for drawings is the classical equivalence described below.
+
+\paragraph{Objects and normalization.}
+A host is a symmetric, irreflexive edge relation on natural numbers with a duplicate-free finite vertex list containing all endpoints. Any finite simple graph can be so labelled. The function \texttt{Host.value} filters the powerset by connectedness, induced degree two everywhere and size $2k$. A finite connected two-regular graph of that size is a $2k$-cycle. Following edges without immediately reversing gives a cycle which saturates its vertices and so exhausts the graph. Lean derives a spanning path this way and pairs consecutive vertices, providing the matching in Lemma~\ref{count}. No multiplicity is introduced. The profile records the two largest balanced parts and the list of the remaining parts. Its permutation equivalence with the floor/ceiling formula is checked.
+
+\paragraph{Wagner's characterization.}
+The predicate \texttt{Host.planar} excludes $K_5$ and $K_{3,3}$ as ordinary minors. For a pattern on $0,\ldots,s-1$, the predicate \texttt{modelOf} chooses for each index a nonempty connected subset of the host vertex set. These branch sets are pairwise disjoint. Each pattern edge requires a host edge between the two corresponding sets. For $s=5$ the required pairs are all distinct indices. For $s=6$ they are precisely those with one index below three and the other at least three.
+
+Here connectedness means that every nonempty subset closed under edges within the branch equals the branch. Indeed, the vertices reachable from any one vertex form such a subset, and in a connected graph membership propagates along every path. Unused vertices and additional edges between sets are allowed. One may discard them, retain a spanning tree in each set and one edge for each required pair, and contract the trees to obtain the pattern. Conversely, in a sequence of deletions and contractions the preimages of surviving vertices are disjoint connected subsets with the required adjacencies. Thus the predicate is exactly the branch-set condition of \cite[Section~1.7]{diestel}. Its equivalence to the existence of a plane embedding is Wagner's theorem \cite[Theorem~4.4.6, (i) and (ii)]{diestel}. We use this equivalence externally. The Lean development contains neither a definition of a geometric embedding nor a proof of Wagner's theorem.
+
+\paragraph{Deriving sparsity from minors.}
+For the formal argument it suffices to bound the number of ordered adjacent pairs in every induced subgraph on $w$ vertices by $8w$. We prove this inside Lean by the elementary clique-minor bound in \cite[Proposition~7.2.1]{minorbound}. A nonempty graph of average degree at least $2^{r-2}$ contains a $K_r$ minor for $r\ge2$. For $r=2$ it has an edge. For $r\ge3$, if two adjacent vertices have fewer than $2^{r-3}$ common neighbors, contract their edge. This loses one vertex and at most $2^{r-3}$ edges, so the bound on average degree persists. Otherwise the neighborhood of a nonisolated vertex has minimum degree at least $2^{r-3}$. Induction gives a $K_{r-1}$ minor there, to which the vertex itself can be added. In Lean these contractions merge adjacent branches, so the new model is always in the original graph. Take $r=5$.
+
+The formal proof exhibits the two special minor patterns used by the counting argument as instances of the excluded models. The first has three singleton centers and three opposite branches of size one or two. This controls triple common neighbors and cross matchings. The second has three singleton branches and two further connected branches forming a complete minor. A class subgraph of minimum degree two gives a cycle via a maximal path. Using the rest of the ring and part of the cycle gives the forbidden five branches. This enforces the linear-forest condition, defined by maximum degree at most two and the existence of a vertex of degree at most one in each nonempty induced subgraph.
+
+\paragraph{Verifying the two examples.}
+For hubs numbered $0,\ldots,k-1$, the $j$th vertex of class $i$ (starting at $j=0$) is labelled $k(j+1)+i$ and sees its two hubs. There are no class-internal edges. In the second example we add the edge from $k$ to $k+1$, between the two largest classes. Lean verifies both orders, both counts and both minor exclusions.
+
+To see the last point, use a supergraph adding the cross edge, all consecutive hub edges and edges from hub zero to every other hub. Keep the five labels $0,1,2,k,k+1$. Delete all other vertices in decreasing order of label. Each deleted nonhub has only two possible remaining neighbors, a consecutive pair of hubs. Each deleted hub $i$ has only the possible remaining neighbors $0,i-1$. In both cases the two are adjacent.
+
+Deleting a vertex with at most two mutually adjacent neighbors preserves every existing model of a pattern of minimum degree at least three. The vertex cannot be a whole branch since three other disjoint branches would have to meet its neighborhood. If used inside a branch, it has a neighbor there, and any path through it in the branch can bypass it. Any required edge lost to a different branch can be replaced by the edge from that internal neighbor. Consequently either forbidden minor would persist on five vertices missing the edge from $k$ to $2$. Six branches cannot fit, and five branches would have to be singleton sets, precluding a complete minor. This argument proves the required membership in the minor-defined class independently of the drawings.
+
+\paragraph{Derived theorem. Raw common-neighbor stability.}
+For each positive integer $T$, \texttt{Even.sparseStability} provides positive $Q$ and a threshold $N$ such that, for $n\ge N$ and any host $G$ satisfying the sparse conditions above,
+\[
+   Q n^k\le Q k^k\CI(G)+n^k
+   \quad\Longrightarrow\quad
+   \exists\,u_1,\ldots,u_k\ \text{distinct},\quad
+   |N(u_i)\cap N(u_{i+1})|\ge(1-1/T)n/k\quad\forall i.
+\]
+The formal proof uses the integer argument of Appendix~\ref{integer}. For planar hosts, Theorem~3.8 of \cite{lou} independently implies the same assertion with $\varepsilon=1/(kT)$ and $1/(Qk^k)\le\delta$, since the ordinary cycle count dominates the induced count. Lemma~\ref{core} gives another proof for planar hosts. Failure for a fixed $T$ would produce counterexamples with $Q\to\infty$ and $n\to\infty$ contradicting that lemma. No exact class sizes, induced-cycle classification or second-order error estimate is required in the antecedent.
+
+\paragraph{Quantitative passage checked in Lean.}
+For clarity, set
+\begin{align*}
+ L&=16k+8\bigl(k+1+(1+2k)^{2k}(6k^2+2k)\bigr),\\
+ K&=(2L)^k,\qquad T=4k(6K+1)+2.
+\end{align*}
+If $n\ge Q(2k^2+k^k)$ and $\CI(G)+\D(n)\ge\B(n)$, the antecedent above holds. Indeed for $u=p_k$ we have $k(u-1)\le n\le k(u-1)+2k$. Hence $n^k\le k^k\B(n)+2k^2n^{k-1}$ and $\D(n)\le n^{k-1}$. For $n\ge N$, apply the derived theorem with this $T$ and put $m=\min_i |A_i|$. A common-neighbor list loses at most $3k$ vertices on passing to an exact class: at most $k$ hubs plus at most two vertices per further hub. Thus, for $n\ge 3k^2 T$, with $\Delta=n-km$,
+\[
+   T\Delta\le n+3k^2T\le2n,\qquad
+   2(6K+1)\Delta\le m,\qquad
+   6K(r+1)<m.
+\]
+Here $\Delta\ge r+k$. In particular $n\le2km$ and $4k u\le4km+u$ since $ku\le n$. The latter inequality gives $3u^{k-2}\le4m^{k-2}$, by Bernoulli's inequality when $m<u$ and directly otherwise.
+
+For the set $W$ in Section~3, at most $6k^2$ cross endpoints and $2kr$ neighbors of $R$ seed the bounded-degree expansion. Thus
+\[
+ |W|\le k+r+(1+2k)^{2k}(6k^2+2kr).
+\]
+The two edge lists in \eqref{matching} have lengths at most $Lm$ and $L(r+1)$. The error bound for defect at least $d$ is therefore $K m^{k-d}(r+1)^d$. For $r>0$ the $d=2$ bound plus $\D(n)$ is strictly less than $rm^{k-1}$, since $K(r+1)^2+2<rm$. For $r=0$, the $d=3$ bound plus $\D(n)+n^{k-3}$ is strictly less than $2m^{k-2}$. Indeed $n^{k-3}\le Km^{k-3}$, $6K<m$, and $3\D(n)\le4m^{k-2}$. These are the finite comparisons behind the asymptotic proof. The Lean proof then counts the surviving transversals by an explicit Cartesian product, including the overlap of two spoiled families and all smoothing ties.
+
+The source uses Lean~4.37.1 and its standard library. The real-weight route in Section~2 and Appendix~\ref{weighted} is separate from the discrete proof. The replay script generates the theorem types and axiom reports.
+
+\medskip\noindent\textbf{AI contribution.}
+AI agents developed the argument, wrote the Lean formalization and drafted the manuscript. The kernel checks concern the formal theorem. The geometric interpretation uses Wagner's theorem externally.
+
+\clearpage
+\begin{thebibliography}{10}\footnotesize\raggedright\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+\bibitem{cm}
+C. Cox and R. R. Martin.
+Counting paths, cycles and blow-ups in planar graphs.
+\arx{2101.05911v2}, 2022. Lemma 2.5 and Section 2.1.
+\bibitem{lv}
+Z. Lv, E. Gy\H{o}ri, Z. He, N. Salia, C. Tompkins and X. Zhu.
+The maximum number of copies of an even cycle in a planar graph.
+\arx{2205.15810v2}, 2022. Theorems 1 and 2.
+
+\bibitem{lou}
+H. Lou, X. Song, G. Yan and Q. Zhou.
+The maximum number of $C_{2k}$ in $C_3$-free planar graphs.
+\arx{2612.20698v1}, 13 December 2026. Theorem 1.2, Lemma 3.7, Theorem 3.8 and Section 4 (especially Definition 4.1, Lemmas 4.2--4.3, Proposition 4.6, Definition 4.7 and results 4.8--4.11).
+
+\bibitem{s45}
+M. Savery.
+Planar graphs with the maximum number of induced 4-cycles or 5-cycles.
+\href{https://doi.org/10.1007/s00373-024-02773-w}{Journal version}, 2024, Conjecture 1. In \arx{2108.00526v2}, 2021, this is Conjecture 3.
+
+\bibitem{s6}
+M. Savery.
+Planar graphs with the maximum number of induced 6-cycles.
+\href{https://doi.org/10.37236/11944}{Journal version}, Conjecture 1. See \arx{2110.07319v2}, 2024, Conjecture 1, Theorem 3 and Section 5.
+
+\bibitem{odd}
+R. Wang (aiXiv attribution).
+Counterexamples to the balanced blow-up conjecture for induced odd cycles in planar graphs.
+\href{https://hexagonmath.org/2612.04695}{Hexagon 2612.04695},
+indexed at \href{https://aixiv.online/abs/2612.07586}{aiXiv 2612.07586}, 20 December 2026. This odd-cycle preprint is independent of the proof above.
+\bibitem{at}
+A. Arman and S. Tsaturian.
+The maximum number of cycles in a graph with fixed number of edges.
+\arx{1702.02662v2}, 2017. Section 3.
+\bibitem{diestel}
+R. Diestel. \emph{Graph Theory}, second edition, Springer, 2000. Section 1.7 and Theorem 4.4.6 (Kuratowski 1930 and Wagner 1937).
+\bibitem{minorbound}
+R. Diestel. \emph{Graph Theory}, \href{https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch7.pdf}{Chapter 7 preview}, Section 7.2, Proposition 7.2.1.
+\bibitem{gps}
+E. Gy\H{o}ri, A. Paulos, N. Salia, C. Tompkins and O. Zamora.
+\href{https://www.combinatorics.org/ojs/index.php/eljc/article/view/v28i4p32}{Electronic Journal of Combinatorics 28(4), P4.32}. See \arx{2002.04579}, Section 4, on independent blow-ups.
+\end{thebibliography}
+\end{document}
+
+
+
+
