@@ -1,6 +1,9 @@
 # Reproduce the checks
 
-**Version 4.1 · 28 December 2026 UTC**  
+**Version 4.1.1 · 28 December 2026 UTC**
+
+This revision updates attribution only. The Lean sources, toolchain and replay script are byte-identical to v4.1. The proof checks below are from that version.
+
 The instructions below were tested on Linux x86-64. Start in a clean, writable copy of the package root. Keep the original file names and LF line endings.
 
 ## Lean proof

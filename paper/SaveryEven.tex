@@ -4,10 +4,14 @@
 \usepackage{lmodern,amsmath,amssymb,amsthm,xcolor,fancyhdr}
 \definecolor{ink}{RGB}{18,54,78}
 \definecolor{sea}{RGB}{5,103,97}
-\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,pdftitle={The two largest counts of induced even cycles in planar graphs}]{hyperref}
+\author{Adam Taheri}
+\makeatletter
+\newcommand{\paperbyline}{\@author}
+\makeatother
+\usepackage[pdfauthor={Adam Taheri},colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,pdftitle={The two largest counts of induced even cycles in planar graphs}]{hyperref}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\color{ink}Induced even cycles in planar graphs}
-\fancyhead[R]{\small\color{sea}Version 4.1 \enspace / \enspace 28 Dec 2026}
+\fancyhead[R]{\small\color{sea}Version 4.1.1 \enspace / \enspace 28 Dec 2026}
 \fancyfoot[L]{\small\color{ink}The two largest counts of induced even cycles}
 \fancyfoot[R]{\small\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
@@ -26,7 +30,7 @@
 \begin{document}
 \noindent{\color{ink}\LARGE\bfseries The two largest counts of induced even cycles\\[3pt] in planar graphs\par}
 \vspace{5pt}
-\noindent{\small\color{sea}\textsc{AI-assisted research}\quad$\cdot$\quad 28 December 2026}
+\noindent{\color{ink}\bfseries\paperbyline}\enspace{\small\color{sea}Research direction and project coordination}\hfill{\small\color{sea}\textsc{AI-assisted research}}
 \medskip
 
 \noindent\textbf{Abstract.}
@@ -380,8 +384,8 @@ The two edge lists in \eqref{matching} have lengths at most $Lm$ and $L(r+1)$. T
 
 The source uses Lean~4.37.1 and its standard library. The real-weight route in Section~2 and Appendix~\ref{weighted} is separate from the discrete proof. The replay script generates the theorem types and axiom reports.
 
-\medskip\noindent\textbf{AI contribution.}
-AI agents developed the argument, wrote the Lean formalization and drafted the manuscript. The kernel checks concern the formal theorem. The geometric interpretation uses Wagner's theorem externally.
+\medskip\noindent\textbf{Contributions.}
+Adam Taheri directed the research and coordinated the project. AI agents developed the mathematical argument, wrote the Lean formalization and drafted the manuscript. The kernel checks concern the formal theorem. The geometric interpretation uses Wagner's theorem externally.
 
 \clearpage
 \begin{thebibliography}{10}\footnotesize\raggedright\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
